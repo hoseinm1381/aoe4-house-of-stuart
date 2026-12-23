@@ -1,4 +1,15 @@
 {
-  "schema": "garrison.publisher/v1",
-  "mods": {}
+  "mods": {
+    "house_of_stuart": {
+      "sha256": "540a60600919b3c2550d3b50ca6a2b8137554e88860c5ef08c06de453042fb3d",
+      "tags": [
+        "civilization",
+        "english",
+        "scottish",
+        "variant"
+      ],
+      "version": "0.2.2"
+    }
+  },
+  "schema": "garrison.publisher/v1"
 }
