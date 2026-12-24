@@ -1,14 +1,14 @@
 {
   "mods": {
     "house_of_stuart": {
-      "sha256": "e5fe40932626c03d6e4accbc6509cda4cf05ef0617294d80f57fdb92f1256814",
+      "sha256": "742be85f528d7dc772b9e07b61a6248e08cf108f1e9e834b010e061e651b1f96",
       "tags": [
         "civilization",
         "english",
         "scottish",
         "variant"
       ],
-      "version": "0.2.3"
+      "version": "0.2.4"
     }
   },
   "schema": "garrison.publisher/v1"
