@@ -54,6 +54,26 @@ def members(tool, archive):
     return inventory
 
 
+def add_dominion(script, marker):
+    """Bind the Stuart Monarch in the existing dispatcher and refresh its declaration."""
+    declaration = json.loads(marker)
+    name = RECIPE["simulation"]
+    previous = hashlib.sha256(script).hexdigest()
+    require(declaration["schema"] == "garrison.civilizations/v1"
+            and declaration["owner"] == RECIPE["owner"]
+            and declaration["scripts"] == [{"member": name, "sha256": previous}],
+            "Invalid dispatcher declaration")
+
+    # Keep the byte layout of the in-game test archive on every build host.
+    patch = (HERE / "dominion.scar").read_bytes().rstrip(b"\r\n")
+    updated = script + b"\n" + patch + b"\r\n"
+    current = hashlib.sha256(updated).hexdigest()
+    require(current == RECIPE["members"][name], "Unexpected Dominion dispatcher")
+    declaration["scripts"][0]["sha256"] = current
+    text = json.dumps(declaration, indent=2) + "\n"
+    return updated, text.replace("\n", "\r\n").encode("utf-8")
+
+
 def assemble(tool, base, work):
     current = work / "original.sga"
     manifest = extract_bundle(base, RECIPE["base"], current)
@@ -64,6 +84,16 @@ def assemble(tool, base, work):
     for path in changed:
         require(re.fullmatch(r"[a-z0-9_./-]+", path) and not path.startswith("/")
                 and ".." not in path and "flag_tile" not in path, "Invalid member name")
+
+    script = work / "dispatcher.scar"
+    marker = work / "civilizations.json"
+    changes[RECIPE["simulation"]] = script
+    changes["garrison/civilizations.json"] = marker
+    for name, file in changes.items():
+        run(tool, "extract-member", current, name, file)
+    updated, declaration = add_dominion(script.read_bytes(), marker.read_bytes())
+    script.write_bytes(updated)
+    marker.write_bytes(declaration)
 
     # Every active texture and its legacy alias has its own internal texture name.
     for name in changed:

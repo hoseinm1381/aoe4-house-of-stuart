@@ -1,7 +1,7 @@
 {
   "id": "house_of_stuart",
   "mod_key": "house_of_stuart_garrison",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "date": "2026-12-24",
   "owner": "8e4439422c16426c84b8a0836d6e04df",
   "base": {
@@ -11,7 +11,10 @@
     "zip": "540a60600919b3c2550d3b50ca6a2b8137554e88860c5ef08c06de453042fb3d",
     "sga": "3666e8f508ebc7807370bbdab39c76b8bc9aff51328cdc705e943bc8c877af55"
   },
+  "simulation": "scar/garrison/house_of_stuart/dispatcher.scar",
   "members": {
+    "garrison/civilizations.json": "43d37f33d2cd804d0e56fef91bb0296cba8adf99f055422378bf9f6af94c6047",
+    "scar/garrison/house_of_stuart/dispatcher.scar": "bc342953c94eb157604da4b2c285dfaa6fae1752d847643eaaf33af6116b06e0",
     "ui/icons/garrison/house_of_stuart/presentation/flag_list_small.rrtex": "ccacc622df53d4eb28e406496fc185cd37b720c11cd81129afdd3a947e2ca863",
     "ui/images/garrison/house_of_stuart/presentation/flag_background.rrtex": "0d5a1135af3549b8734c2f04ba90bd9bb31afa08a57dd32d72bdc9436504dc21",
     "ui/images/garrison/house_of_stuart/presentation/flag_fade.rrtex": "a04e3b829be6054df70472a77a1b08d883bb326039883272ec7675b7825406df",
@@ -23,5 +26,5 @@
     "ui/images/garrison/house_of_stuart/presentation/flag_secondary.rrtex": "e97566d43aa6bedf3ab25e6bdc041f19cbc1a2a07d1d19cbae3cd7dd75d94da6",
     "ui/images/garrison/house_of_stuart/presentation/flag_secondary_small.rrtex": "ad4b23700bc35fed2fccfa2c93577b3c3b2c4fb034fc55f36d66399d3a939e9d"
   },
-  "changes": "Updates lobby flags, the loading screen, player card, HUD and mastery banner. Keeps the original tile."
+  "changes": "Fixes the match start error when Dominion is enabled by using the House of Stuart Monarch."
 }
