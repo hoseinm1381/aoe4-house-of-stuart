@@ -54,6 +54,26 @@ def members(tool, archive):
     return inventory
 
 
+def add_dominion(script, marker):
+    """Bind the Stuart Monarch in the existing dispatcher and refresh its declaration."""
+    declaration = json.loads(marker)
+    name = RECIPE["simulation"]
+    previous = hashlib.sha256(script).hexdigest()
+    require(declaration["schema"] == "garrison.civilizations/v1"
+            and declaration["owner"] == RECIPE["owner"]
+            and declaration["scripts"] == [{"member": name, "sha256": previous}],
+            "Invalid dispatcher declaration")
+
+    # Keep the byte layout of the in-game test archive on every build host.
+    patch = (HERE / "dominion.scar").read_bytes().rstrip(b"\r\n")
+    updated = script + b"\n" + patch + b"\r\n"
+    current = hashlib.sha256(updated).hexdigest()
+    require(current == RECIPE["members"][name], "Unexpected Dominion dispatcher")
+    declaration["scripts"][0]["sha256"] = current
+    text = json.dumps(declaration, indent=2) + "\n"
+    return updated, text.replace("\n", "\r\n").encode("utf-8")
+
+
 def assemble(tool, base, work):
     current = work / "original.sga"
     manifest = extract_bundle(base, RECIPE["base"], current)
@@ -64,6 +84,16 @@ def assemble(tool, base, work):
     for path in changed:
         require(re.fullmatch(r"[a-z0-9_./-]+", path) and not path.startswith("/")
                 and ".." not in path and "flag_tile" not in path, "Invalid member name")
+
+    script = work / "dispatcher.scar"
+    marker = work / "civilizations.json"
+    changes[RECIPE["simulation"]] = script
+    changes["garrison/civilizations.json"] = marker
+    for name, file in changes.items():
+        run(tool, "extract-member", current, name, file)
+    updated, declaration = add_dominion(script.read_bytes(), marker.read_bytes())
+    script.write_bytes(updated)
+    marker.write_bytes(declaration)
 
     # Every active texture and its legacy alias has its own internal texture name.
     for name in changed:
@@ -90,18 +120,27 @@ def assemble(tool, base, work):
     return manifest, result
 
 
-def package(base, path, manifest, archive):
+def package(base, path, manifest, archive, *, release=RECIPE):
     details = manifest["details"]
-    version = RECIPE["version"]
-    details.update(version=version, updated=RECIPE["date"], changelog=RECIPE["changes"])
+    version = release["version"]
+    details.update(version=version, updated=release["date"], changelog=release["changes"])
     prefix = RECIPE["id"] + "/"
+    old_cover = prefix + details["cover"]
+    cover = HERE / "catalog-flag.webp"
+    if "cover_sha256" in release:
+        require(details["cover"] == "cover.png" and digest(cover) == release["cover_sha256"],
+                "Unexpected catalog cover")
+        details["cover"] = "cover.webp"
     with zipfile.ZipFile(base) as src, zipfile.ZipFile(path, "x") as dst:
         for name in sorted(src.namelist()):
-            info = zipfile.ZipInfo(name, (2026, 12, 24, 0, 0, 0))
+            replace_cover = "cover_sha256" in release and name == old_cover
+            info = zipfile.ZipInfo(prefix + details["cover"] if replace_cover else name, (2026, 12, 24, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.create_system = 0
             info.external_attr = 32
-            if name == prefix + manifest["members"][0]["path"]:
+            if replace_cover:
+                dst.writestr(info, cover.read_bytes())
+            elif name == prefix + manifest["members"][0]["path"]:
                 with archive.open("rb") as raw, dst.open(info, "w") as out:
                     shutil.copyfileobj(raw, out)
             elif name == prefix + "garrison.json":
@@ -117,6 +156,9 @@ def package(base, path, manifest, archive):
     with zipfile.ZipFile(path) as candidate:
         require(candidate.testzip() is None, "ZIP readback failed")
         require(json.loads(candidate.read(prefix + "garrison.json")) == manifest, "Manifest mismatch")
+        if "cover_sha256" in release:
+            require(old_cover not in candidate.namelist()
+                    and candidate.read(prefix + details["cover"]) == cover.read_bytes(), "Cover readback failed")
         with candidate.open(prefix + manifest["members"][0]["path"]) as stream:
             require(hashlib.file_digest(stream, "sha256").hexdigest()
                     == manifest["members"][0]["sha256"], "Packaged SGA mismatch")

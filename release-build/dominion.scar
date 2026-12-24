@@ -1,0 +1,16 @@
+-- Only override this package's own Monarch. Preserve other civilizations and modes.
+do
+    local getSquad = Regicide_GetSquad
+    local stuartKing = resourceRace:match("^([^:]+):") .. ":stu_unit_king_1_eng"
+    if type(getSquad) == "function" then
+        function Regicide_GetSquad(race, kind)
+            if race == resourceRace and kind == "king" then
+                local king = BP_GetSquadBlueprint(stuartKing)
+                assert(king ~= nil, "House of Stuart Monarch is unavailable")
+                print("STUART_DOMINION_KING " .. stuartKing)
+                return king
+            end
+            return getSquad(race, kind)
+        end
+    end
+end

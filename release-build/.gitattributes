@@ -1,3 +1,5 @@
 *.rrtex binary
 *.py text eol=lf
 *.json text eol=lf
+*.scar text eol=lf
+*.webp binary
