@@ -1,0 +1,12 @@
+{
+  "version": "0.2.5",
+  "date": "2026-12-24",
+  "changes": "Refresh the catalog flag to match the in-game artwork. Keep the existing Dominion fix and gameplay unchanged.",
+  "base": {
+    "name": "house_of_stuart-0.2.4.zip",
+    "version": "0.2.4",
+    "zip": "742be85f528d7dc772b9e07b61a6248e08cf108f1e9e834b010e061e651b1f96",
+    "sga": "a6dce9d5841b71a900fd4af2041a4a2db07d81cdbd457c4a0cc19758d41ded3b"
+  },
+  "cover_sha256": "6f78cd6ba1df18f182b0133f7a58d7aff6207561b70fa35f6b947e299d2c1f88"
+}
